@@ -4,33 +4,118 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Buenos Aires Sonido - Playlist</title>
+<title>Buenos Aires Sonido - Play List</title>
+
 <style>
-body{background:#0b0b0b;color:white;font-family:Arial;margin:0;padding:20px}
-header{background:#003b8f;text-align:center;padding:20px;border-radius:10px}
-h2{margin:0}
-button{background:#003b8f;color:white;border:0;padding:12px 20px;border-radius:8px}
-audio{width:100%;margin-top:20px}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0b;color:white;font-family:Arial,sans-serif}
+header{background:#003b8f;text-align:center;padding:22px}
+header h1{margin:0;font-size:23px}
+header p{margin:7px 0 0}
+main{max-width:750px;margin:auto;padding:20px}
+#actual{color:#bbb;margin:15px 0}
+audio{width:100%;margin:10px 0}
+.controles{display:flex;justify-content:center;gap:18px;margin:15px}
+button{background:#003b8f;color:white;border:0;border-radius:7px;padding:12px 20px;font-size:16px;cursor:pointer}
+#lista{margin-top:25px}
+.tema{padding:13px;border-bottom:1px solid #333;cursor:pointer}
+.tema:hover{background:#202020}
+.tema.activo{background:#003b8f}
+#estado{color:#aaa;text-align:center;margin:15px}
 </style>
 </head>
+
 <body>
 <header>
-<h2>BUENOS AIRES SONIDO</h2>
+<h1>BUENOS AIRES SONIDO</h1>
 <p>PLAY LIST</p>
 </header>
 
-<h3>PRUEBA DE REPRODUCCIÓN</h3>
-<audio id="audio" controls></audio>
+<main>
+<h3>REPRODUCIENDO</h3>
+<div id="actual">Elegí una canción</div>
+
+<audio id="audio" controls preload="none"></audio>
+
+<div class="controles">
+<button onclick="anterior()">⏮ Anterior</button>
+<button onclick="siguiente()">Siguiente ⏭</button>
+</div>
+
+<div id="estado">Cargando canciones...</div>
+<div id="lista"></div>
+</main>
 
 <script>
-const ID = "1fV54l6NGSfyxi--UtyAD-PL0r1zIaFRc";
+const API = "https://api.github.com/repos/BuenosAiresSonido/BuenosAiresSonido-Playlist/contents/MUSICA?ref=principal";
+const BASE = "https://buenosairessonido.github.io/BuenosAiresSonido-Playlist/MUSICA/";
 
-fetch("https://drive.google.com/uc?export=download&id=" + ID)
-.then(r => r.blob())
-.then(blob => {
- document.getElementById("audio").src = URL.createObjectURL(blob);
-})
-.catch(() => alert("No se pudo cargar el audio"));
+let canciones = [];
+let indice = -1;
+
+const audio = document.getElementById("audio");
+
+async function cargarCanciones(){
+  try{
+    const respuesta = await fetch(API);
+    if(!respuesta.ok) throw new Error("No se pudo acceder a la carpeta MUSICA");
+
+    const archivos = await respuesta.json();
+
+    canciones = archivos
+      .filter(a => a.type === "file" && a.name.toLowerCase().endsWith(".mp3"))
+      .sort((a,b)=>a.name.localeCompare(b.name,"es",{numeric:true}));
+
+    if(!canciones.length) throw new Error("No se encontraron MP3");
+
+    document.getElementById("estado").textContent =
+      canciones.length + " canciones disponibles";
+
+    const lista = document.getElementById("lista");
+    lista.innerHTML = "";
+
+    canciones.forEach((c,i)=>{
+      const item = document.createElement("div");
+      item.className = "tema";
+      item.textContent = c.name.replace(/\.mp3$/i,"");
+      item.onclick = ()=>reproducir(i);
+      lista.appendChild(item);
+    });
+
+  }catch(e){
+    document.getElementById("estado").textContent = e.message;
+  }
+}
+
+function reproducir(i){
+  indice = i;
+  const archivo = canciones[i];
+
+  audio.src = BASE + encodeURIComponent(archivo.name);
+  document.getElementById("actual").textContent =
+    archivo.name.replace(/\.mp3$/i,"");
+
+  document.querySelectorAll(".tema").forEach((el,n)=>{
+    el.classList.toggle("activo",n===i);
+  });
+
+  audio.play().catch(()=> {
+    document.getElementById("estado").textContent =
+      "No se pudo reproducir. Revisá la publicación de los audios.";
+  });
+}
+
+function siguiente(){
+  if(indice < canciones.length-1) reproducir(indice+1);
+}
+
+function anterior(){
+  if(indice > 0) reproducir(indice-1);
+}
+
+audio.addEventListener("ended",siguiente);
+
+cargarCanciones();
 </script>
 </body>
 </html>
