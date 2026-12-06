@@ -7,6 +7,24 @@
 <title>Buenos Aires Sonido - Play List</title>
 
 <style>
+  header {
+  overflow: hidden;
+}
+
+.logo {
+  animation: entrada 1.5s ease-out;
+}
+
+@keyframes entrada {
+  from {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
 *{box-sizing:border-box}
 body{margin:0;background:#0b0b0b;color:white;font-family:Arial,sans-serif}
 header{background:#003b8f;text-align:center;padding:22px}
@@ -35,7 +53,6 @@ button{background:#003b8f;color:white;border:0;border-radius:7px;padding:12px 20
 <body>
 <header>
 <img src="./imagenes/bsonido.webp" alt="Buenos Aires Sonido" class="logo">
-<p>PLAY LIST</p>
 </header>
 
 <main>
