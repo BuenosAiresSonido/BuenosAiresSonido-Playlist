@@ -13,12 +13,12 @@ header{background:#003b8f;text-align:center;padding:22px}
 header h1{margin:0;font-size:23px}
 header p{margin:7px 0 0}
 main{max-width:750px;margin:auto;padding:20px}
-#actual{color:#bbb;margin:15px 0}
+#actual{color:#bbb;margin:15px 0;overflow-wrap:anywhere}
 audio{width:100%;margin:10px 0}
 .controles{display:flex;justify-content:center;gap:18px;margin:15px}
 button{background:#003b8f;color:white;border:0;border-radius:7px;padding:12px 20px;font-size:16px;cursor:pointer}
 #lista{margin-top:25px}
-.tema{padding:13px;border-bottom:1px solid #333;cursor:pointer}
+.tema{padding:13px;border-bottom:1px solid #333;cursor:pointer;overflow-wrap:anywhere}
 .tema:hover{background:#202020}
 .tema.activo{background:#003b8f}
 #estado{color:#aaa;text-align:center;margin:15px}
@@ -47,8 +47,7 @@ button{background:#003b8f;color:white;border:0;border-radius:7px;padding:12px 20
 </main>
 
 <script>
-const API = "https://api.github.com/repos/BuenosAiresSonido/BuenosAiresSonido-Playlist/contents/M%C3%9ASICA?ref=principal";
-
+const CARPETA = "MÚSICA";
 
 let canciones = [];
 let indice = -1;
@@ -57,16 +56,15 @@ const audio = document.getElementById("audio");
 
 async function cargarCanciones(){
   try{
-    const respuesta = await fetch(API);
-    if(!respuesta.ok) throw new Error("No se pudo acceder a la carpeta MÚSICA ");
+    const respuesta = await fetch("./canciones.json");
 
-    const archivos = await respuesta.json();
+    if(!respuesta.ok) throw new Error("No se pudo cargar canciones.json");
 
-    canciones = archivos
-      .filter(a => a.type === "file" && a.name.toLowerCase().endsWith(".mp3"))
-      .sort((a,b)=>a.name.localeCompare(b.name,"es",{numeric:true}));
+    canciones = await respuesta.json();
 
-    if(!canciones.length) throw new Error("No se encontraron MP3");
+    canciones.sort((a,b)=>a.localeCompare(b,"es",{numeric:true}));
+
+    if(!canciones.length) throw new Error("No se encontraron canciones");
 
     document.getElementById("estado").textContent =
       canciones.length + " canciones disponibles";
@@ -74,10 +72,10 @@ async function cargarCanciones(){
     const lista = document.getElementById("lista");
     lista.innerHTML = "";
 
-    canciones.forEach((c,i)=>{
+    canciones.forEach((nombre,i)=>{
       const item = document.createElement("div");
       item.className = "tema";
-      item.textContent = c.name.replace(/\.mp3$/i,"");
+      item.textContent = nombre.replace(/\.mp3$/i,"");
       item.onclick = ()=>reproducir(i);
       lista.appendChild(item);
     });
@@ -89,19 +87,20 @@ async function cargarCanciones(){
 
 function reproducir(i){
   indice = i;
-  const archivo = canciones[i];
+  const nombre = canciones[i];
 
- audio.src = archivo.download_url;
+  audio.src = "./" + encodeURIComponent(CARPETA) + "/" + encodeURIComponent(nombre);
+
   document.getElementById("actual").textContent =
-    archivo.name.replace(/\.mp3$/i,"");
+    nombre.replace(/\.mp3$/i,"");
 
   document.querySelectorAll(".tema").forEach((el,n)=>{
     el.classList.toggle("activo",n===i);
   });
 
-  audio.play().catch(()=> {
+  audio.play().catch(()=>{
     document.getElementById("estado").textContent =
-      "No se pudo reproducir. Revisá la publicación de los audios.";
+      "No se pudo reproducir esta canción.";
   });
 }
 
