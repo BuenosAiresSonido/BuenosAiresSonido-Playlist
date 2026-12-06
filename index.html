@@ -6,10 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Buenos Aires Sonido - Playlist</title>
 <style>
-body{margin:0;background:#0b0b0b;color:white;font-family:Arial;padding:20px}
-header{text-align:center;background:#003b8f;padding:18px;border-radius:10px}
+body{background:#0b0b0b;color:white;font-family:Arial;margin:0;padding:20px}
+header{background:#003b8f;text-align:center;padding:20px;border-radius:10px}
 h2{margin:0}
-p{color:#aaa}
+button{background:#003b8f;color:white;border:0;padding:12px 20px;border-radius:8px}
 audio{width:100%;margin-top:20px}
 </style>
 </head>
@@ -20,8 +20,17 @@ audio{width:100%;margin-top:20px}
 </header>
 
 <h3>PRUEBA DE REPRODUCCIÓN</h3>
-<audio controls preload="none">
-<source src="https://drive.usercontent.google.com/download?id=1fV54l6NGSfyxi--UtyAD-PL0r1zIaFRc&export=download" type="audio/mpeg">
-</audio>
+<audio id="audio" controls></audio>
+
+<script>
+const ID = "1fV54l6NGSfyxi--UtyAD-PL0r1zIaFRc";
+
+fetch("https://drive.google.com/uc?export=download&id=" + ID)
+.then(r => r.blob())
+.then(blob => {
+ document.getElementById("audio").src = URL.createObjectURL(blob);
+})
+.catch(() => alert("No se pudo cargar el audio"));
+</script>
 </body>
 </html>
