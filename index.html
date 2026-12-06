@@ -58,7 +58,7 @@ const audio = document.getElementById("audio");
 async function cargarCanciones(){
   try{
     const respuesta = await fetch(API);
-    if(!respuesta.ok) throw new Error("No se pudo acceder a la carpeta MUSICA");
+    if(!respuesta.ok) throw new Error("No se pudo acceder a la carpeta MÚSICA ");
 
     const archivos = await respuesta.json();
 
